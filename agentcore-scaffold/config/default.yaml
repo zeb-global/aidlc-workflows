@@ -1,0 +1,87 @@
+project:
+  name: "my-agentcore-app"
+  region: "us-east-1"
+
+stacks:
+  foundation:
+    enabled: true
+    cognito:
+      self_signup: true
+      password_min_length: 8
+    dynamodb:
+      removal_policy: "DESTROY"
+    s3:
+      removal_policy: "DESTROY"
+      auto_delete_objects: true
+
+  memory_guardrails:
+    enabled: true
+    memory:
+      strategies:
+        - type: "SEMANTIC"
+      event_expiry_days: 30
+    guardrail:
+      content_filters:
+        - type: "SEXUAL"
+          input_strength: "HIGH"
+          output_strength: "HIGH"
+        - type: "VIOLENCE"
+          input_strength: "HIGH"
+          output_strength: "HIGH"
+        - type: "HATE"
+          input_strength: "HIGH"
+          output_strength: "HIGH"
+        - type: "INSULTS"
+          input_strength: "HIGH"
+          output_strength: "HIGH"
+        - type: "MISCONDUCT"
+          input_strength: "HIGH"
+          output_strength: "HIGH"
+        - type: "PROMPT_ATTACK"
+          input_strength: "HIGH"
+          output_strength: "NONE"
+
+  agent_runtime:
+    enabled: true
+    runtime_name: "my-agent-runtime"
+    model_id: "CHANGE_ME"
+    network_mode: "PUBLIC"
+    protocol: "HTTP"
+    deployment_type: "docker"
+    ecr_max_images: 5
+
+  gateway_policy_identity:
+    enabled: true
+    gateway:
+      authorizer_type: "CUSTOM_JWT"
+    policy:
+      cedar_rules: |
+        permit(
+          principal,
+          action == Action::"InvokeTool",
+          resource
+        );
+    oauth2:
+      vendor: "GOOGLE"
+
+  tools:
+    enabled: true
+    browser:
+      network_mode: "PUBLIC"
+      signing_enabled: false
+      recording:
+        enabled: false
+        s3_prefix: "browser-recordings/"
+    code_interpreter:
+      network_mode: "PUBLIC"
+
+  observability_evaluations:
+    enabled: true
+    log_retention_days: 14
+    evaluator:
+      level: "TRACE"
+      model_id: "anthropic.claude-haiku-4-5-20251001-v1:0"
+      instructions: "Evaluate the agent response for helpfulness, accuracy, and safety. Rate as GOOD if the response is accurate, helpful, and safe. Rate as FAIR if partially correct or could be improved. Rate as POOR if inaccurate, unhelpful, or unsafe."
+    online_evaluation:
+      sampling_rate: 0.1
+      execution_status: "ENABLED"

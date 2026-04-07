@@ -8,3 +8,11 @@
 .env
 buildspec.yml
 codebuild_build.sh
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+cdk.out/
+.pytest_cache/

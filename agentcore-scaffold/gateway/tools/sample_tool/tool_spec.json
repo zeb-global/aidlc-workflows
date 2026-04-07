@@ -1,0 +1,14 @@
+{
+  "name": "sample_tool",
+  "description": "A sample tool that echoes input. Replace with your own tool logic.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "The input text to process."
+      }
+    },
+    "required": ["input"]
+  }
+}
